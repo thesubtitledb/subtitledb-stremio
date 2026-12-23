@@ -17,33 +17,35 @@ the addon's Configure button in Stremio also opens.
 
 ## Settings
 
-| Setting | Default | Options |
-|---|---|---|
-| Languages | English | Up to 16, best first. None means every language. |
-| Hearing impaired | Include | Include, prefer or exclude |
-| Subtitles per title | 50 | 1 to 100, shared across the languages |
-| Subtitles per language | All | All, 1, 2, 3 or 5 |
-| Styled subtitles | Include | Include or leave out .ass and .ssa |
-| If none in your languages | Nothing | Nothing, or any language |
+| Setting                   | Default | Options                                          |
+| ------------------------- | ------- | ------------------------------------------------ |
+| Languages                 | English | Up to 16, best first. None means every language. |
+| Hearing impaired          | Include | Include, prefer or exclude                       |
+| Subtitles per title       | 50      | 1 to 100, shared across the languages            |
+| Subtitles per language    | All     | All, 1, 2, 3 or 5                                |
+| Styled subtitles          | Include | Include or leave out .ass and .ssa               |
+| If none in your languages | Nothing | Nothing, or any language                         |
 
 ## How it works
 
 Stremio asks for subtitles by IMDb id, for a film (`tt0133093`) or an episode
 (`tt0944947:1:1`). The addon sorts them by your language order, then by how closely the
 release matches the playing file when Stremio sends its name, then by your hearing
-impaired choice and the number of lines. It drops any that name a different episode.
+impaired choice and the number of lines. It drops any that name a different episode, and
+any with under a quarter of the usual line count for its language, which cover only the
+foreign dialogue.
 Every subtitle is served as WebVTT, converted from SubRip, ASS or SSA when needed.
 
 If the API fails or is busy, the addon answers with an empty list for a minute instead
 of an error, so Stremio keeps playing and asks again.
 
-| Path | Answers |
-|---|---|
-| `/manifest.json`, `/<settings>/manifest.json` | the addon manifest |
-| `/configure`, `/<settings>/configure` | the settings page |
-| `/subtitles/<type>/<id>.json` | the subtitle list |
-| `/s/<id>.vtt` | one subtitle as WebVTT |
-| `/health` | a status check |
+| Path                                          | Answers                |
+| --------------------------------------------- | ---------------------- |
+| `/manifest.json`, `/<settings>/manifest.json` | the addon manifest     |
+| `/configure`, `/<settings>/configure`         | the settings page      |
+| `/subtitles/<type>/<id>.json`                 | the subtitle list      |
+| `/s/<id>.vtt`                                 | one subtitle as WebVTT |
+| `/health`                                     | a status check         |
 
 ## Development
 

@@ -68,17 +68,43 @@ function releaseRank(s: BundleSubtitle, opts: OrderOptions): number {
   return similarity(opts.filename, s.release_name) >= SAME_RELEASE ? 0 : 1;
 }
 
+/** A row with under a quarter of its language's median line count is partial. */
+const PARTIAL = 4;
+
+/**
+ * Rows without the partial ones, which cover only the foreign dialogue. Named like the
+ * playing file, one would be the first the viewer is offered. The rule every SubtitleDB
+ * plugin applies: a language with fewer than three rows says too little to judge by.
+ */
+export function dropPartial(rows: BundleSubtitle[]): BundleSubtitle[] {
+  const byLanguage = new Map<string, number[]>();
+  for (const s of rows) {
+    if (!(s.cues > 0)) continue;
+    const cues = byLanguage.get(s.language);
+    if (cues) cues.push(s.cues);
+    else byLanguage.set(s.language, [s.cues]);
+  }
+  const least = new Map<string, number>();
+  for (const [language, cues] of byLanguage) {
+    if (cues.length < 3) continue;
+    cues.sort((a, b) => a - b);
+    least.set(language, (cues[Math.floor(cues.length / 2)] as number) / PARTIAL);
+  }
+  return rows.filter((s) => !(s.cues > 0 && s.cues < (least.get(s.language) ?? 0)));
+}
+
 /**
  * Rows the viewer can actually use, best first.
  *
- * Drops what cannot be converted and what belongs to a different episode, then orders
+ * Drops what cannot be converted, what belongs to a different episode and what is
+ * partial, then orders
  * on language preference, release match, the hearing-impaired preference, cue count
  * and finally id. The last key is there so the same lookup always produces the same
  * menu: a list that reshuffles between two identical requests looks broken.
  */
 export function order(rows: BundleSubtitle[], opts: OrderOptions): BundleSubtitle[] {
-  const keep = rows.filter(
-    (s) => RENDERABLE.has((s.format ?? '').toLowerCase()) && !wrongEpisode(s, opts),
+  const keep = dropPartial(
+    rows.filter((s) => RENDERABLE.has((s.format ?? '').toLowerCase()) && !wrongEpisode(s, opts)),
   );
 
   return keep.sort((a, b) => {

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { type AddonConfig, DEFAULT_CONFIG, encodeConfig } from '../src/config.js';
-import { route } from '../src/worker.js';
+import worker, { route } from '../src/worker.js';
 import { ASS, bundle, ENV, row, SRT, stubFetch, title } from './fixtures.js';
 
 const cfg = (patch: Partial<AddonConfig>) => encodeConfig({ ...DEFAULT_CONFIG, ...patch });
@@ -475,6 +475,21 @@ describe('subtitle bytes', () => {
 
   it('refuses a path that is not a subtitle id', async () => {
     expect((await get('/s/abc.vtt')).status).toBe(404);
+  });
+});
+
+describe('the edge cache', () => {
+  it('keeps the answer to a GET and never that to a HEAD, which put() throws on', async () => {
+    const put = vi.fn(async () => {});
+    vi.stubGlobal('caches', { default: { match: async () => undefined, put } });
+    const ctx = { waitUntil: () => {} } as unknown as ExecutionContext;
+    const ask = (method: string) =>
+      worker.fetch(new Request('https://stremio.example.test/health', { method }), ENV, ctx);
+    expect((await ask('HEAD')).status).toBe(200);
+    expect(put).not.toHaveBeenCalled();
+    expect((await ask('GET')).status).toBe(200);
+    expect(put).toHaveBeenCalledTimes(1);
+    vi.unstubAllGlobals();
   });
 });
 
