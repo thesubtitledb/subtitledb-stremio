@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.5.11/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
   // Matches subtitledb-integrations: the same formatter and the same lint preset, so a file
   // moved between the two repos does not reformat.
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": false },

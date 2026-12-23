@@ -3,6 +3,7 @@ import type { OrderOptions } from '../src/order.js';
 import {
   capPerLanguage,
   dropExcluded,
+  dropPartial,
   dropStyled,
   filterLanguages,
   mostSubtitled,
@@ -40,6 +41,27 @@ describe('ordering', () => {
     expect(ids(rows, { ...OPTS, filename: 'The.Matrix.1999.1080p.WEB-DL-RARBG.mkv' })).toEqual([
       2, 1,
     ]);
+  });
+
+  it('leaves out a file with a fraction of the usual lines, even one named like the video', () => {
+    const release_name = 'Four.Lions.2010.1080p.BluRay.x264-GRP';
+    const rows = [
+      row({ id: 1, cues: 31, release_name }),
+      row({ id: 2, cues: 1605 }),
+      row({ id: 3, cues: 1544 }),
+      row({ id: 4, cues: 386 }),
+    ];
+    expect(ids(rows, { ...OPTS, filename: `${release_name}.mkv` })).toEqual([2, 3, 4]);
+  });
+
+  it('calls nothing partial on two rows, and judges each language alone', () => {
+    const rows = [
+      row({ id: 1, language: 'fr', cues: 36 }),
+      row({ id: 2, language: 'fr', cues: 1500 }),
+      row({ id: 3, language: 'en', cues: 1600 }),
+      row({ id: 4, language: 'en', cues: 0 }),
+    ];
+    expect(dropPartial(rows)).toEqual(rows);
   });
 
   it('falls back on cue count when the client sent no filename', () => {

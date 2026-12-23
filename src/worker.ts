@@ -280,7 +280,8 @@ export default {
     if (hit) return hit;
 
     const res = await route(req, env);
-    if (cache && res.status === 200 && (req.method === 'GET' || req.method === 'HEAD')) {
+    // The Cache API stores only GET, and throws on a HEAD.
+    if (cache && res.status === 200 && req.method === 'GET') {
       ctx.waitUntil(cache.put(req, res.clone()));
     }
     return res;
