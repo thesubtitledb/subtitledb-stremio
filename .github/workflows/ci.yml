@@ -70,10 +70,10 @@ jobs:
         run: npm run test:live
 
   # The image the servers run. Built and asked for real answers on every change; pushed as
-  # `:staging` from main only, once everything above has passed. Production takes `:latest`,
+  # `:staging` from main only, once check and live have passed. Production takes `:latest`,
   # which promote.yml moves.
   image:
-    needs: [check, upstream, live]
+    needs: [check, live]
     runs-on: ubuntu-latest
     permissions:
       contents: read
