@@ -1,0 +1,12 @@
+# Runs the branch named in /opt/%i/.env (roll.sh). Enabled per deployment:
+#   systemctl enable --now stremio-roll@subtitledb-stremio.timer
+[Unit]
+Description=Build and start the Stremio addon in /opt/%i
+After=docker.service network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/%i
+ExecStart=/bin/bash roll.sh
+TimeoutStartSec=600

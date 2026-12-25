@@ -1,5 +1,5 @@
 [Unit]
-Description=Every minute: pull the Stremio addon in /opt/%i
+Description=Every minute: run what the Stremio addon's branch in /opt/%i holds
 
 [Timer]
 OnBootSec=60
