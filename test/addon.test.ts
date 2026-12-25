@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { route } from '../src/addon.js';
 import { type AddonConfig, DEFAULT_CONFIG, encodeConfig } from '../src/config.js';
-import worker, { route } from '../src/worker.js';
 import { ASS, bundle, ENV, row, SRT, stubFetch, title } from './fixtures.js';
 
 const cfg = (patch: Partial<AddonConfig>) => encodeConfig({ ...DEFAULT_CONFIG, ...patch });
@@ -29,7 +29,7 @@ const LOOKUP = { match: /by-imdb/, body: bundle([row({ id: 1 }), row({ id: 2, la
 /**
  * The addon is mounted under a path on the read API's own hostname, not on a name of
  * its own, so the prefix is load bearing: strip too little and every route 404s,
- * strip too eagerly and the Worker answers for paths that belong to the API.
+ * strip too eagerly and the addon answers for paths that belong to the API.
  */
 describe('the mount point', () => {
   const MOUNTED = { ...ENV, ADDON_BASE: 'https://api.example.test/integrations/stremio' };
@@ -475,21 +475,6 @@ describe('subtitle bytes', () => {
 
   it('refuses a path that is not a subtitle id', async () => {
     expect((await get('/s/abc.vtt')).status).toBe(404);
-  });
-});
-
-describe('the edge cache', () => {
-  it('keeps the answer to a GET and never that to a HEAD, which put() throws on', async () => {
-    const put = vi.fn(async () => {});
-    vi.stubGlobal('caches', { default: { match: async () => undefined, put } });
-    const ctx = { waitUntil: () => {} } as unknown as ExecutionContext;
-    const ask = (method: string) =>
-      worker.fetch(new Request('https://stremio.example.test/health', { method }), ENV, ctx);
-    expect((await ask('HEAD')).status).toBe(200);
-    expect(put).not.toHaveBeenCalled();
-    expect((await ask('GET')).status).toBe(200);
-    expect(put).toHaveBeenCalledTimes(1);
-    vi.unstubAllGlobals();
   });
 });
 

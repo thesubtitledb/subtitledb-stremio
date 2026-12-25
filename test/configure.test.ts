@@ -23,8 +23,8 @@ const page = (config = DEFAULT_CONFIG) => configurePage(ORIGIN, config);
 
 describe('the tables the page ships to the browser', () => {
   it('resolve every spelling to what the addon itself would resolve it to', () => {
-    // The page and the worker have to agree on what a spelling means. They did not:
-    // the page had its own forty-entry table and the worker had this one.
+    // The page and the addon have to agree on what a spelling means. They did not:
+    // the page had its own forty-entry table and the addon had this one.
     const table = spellingTable();
     expect(Object.keys(table).length).toBeGreaterThan(150);
     for (const [spelling, code] of Object.entries(table)) {
@@ -211,8 +211,8 @@ describe('the install action', () => {
     );
   });
 
-  it('writes the same URL the worker would, defaults left out and all', () => {
-    // The page encodes in the browser and the worker in TypeScript. If the two drift,
+  it('writes the same URL the addon would, defaults left out and all', () => {
+    // The page encodes in the browser and the addon in TypeScript. If the two drift,
     // a reinstall that changed nothing gets a new URL and Stremio adds a second copy.
     const src = page().match(/function wire\(c\) \{[\s\S]*?\n {2}\}\n/)?.[0];
     expect(src).toBeDefined();

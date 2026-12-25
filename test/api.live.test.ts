@@ -10,9 +10,9 @@
  */
 
 import { describe, expect, it } from 'vitest';
+import { route } from '../src/addon.js';
 import { DEFAULT_CONFIG, encodeConfig } from '../src/config.js';
 import type { Env } from '../src/types.js';
-import { route } from '../src/worker.js';
 
 const ENV: Env = {
   API_BASE: 'https://api.thesubtitledb.org',

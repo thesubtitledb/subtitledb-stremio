@@ -1,0 +1,10 @@
+[Unit]
+Description=Every minute: pull the Stremio addon in /opt/%i
+
+[Timer]
+OnBootSec=60
+OnUnitInactiveSec=60
+AccuracySec=5
+
+[Install]
+WantedBy=timers.target

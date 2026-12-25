@@ -1,0 +1,24 @@
+name: Promote
+
+# Production runs what staging runs: moves `:latest` to the image `:staging` names now.
+# The server pulls it within a minute (server/stremio-pull@.timer).
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: promote
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+    env:
+      IMAGE: ghcr.io/thesubtitledb/subtitledb-stremio
+    steps:
+      - name: Move the tag
+        run: |
+          echo "${{ github.token }}" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker buildx imagetools create --tag "$IMAGE:latest" "$IMAGE:staging"

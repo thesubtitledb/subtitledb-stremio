@@ -3,12 +3,12 @@
  *
  * There is no stremio-addon-sdk here on purpose: the protocol is a manifest, a
  * resource route and CORS, and the SDK is a Node HTTP server that would have to be
- * shimmed onto Workers to serve three JSON documents.
+ * fitted to this server to answer with three JSON documents.
  *
  * The fourth route is this addon's own. Stremio renders SubRip and WebVTT; the corpus
  * is mostly SubRip with a long tail of SubStation Alpha, and /get serves what is
  * stored. So subtitle URLs point back here, at /s/:id.vtt, and the bytes are converted
- * on the way through. That also puts every subtitle behind this Worker's cache.
+ * on the way through. Cloudflare keeps the answers for as long as their Cache-Control says.
  */
 
 import { bundleItems, fetchSubtitle, type LookupResult, lookupAll } from './api.js';
@@ -55,8 +55,8 @@ function addonBase(env: Env, url: URL): string {
  *
  * The addon is mounted under a path on the host that serves the read API, so every
  * route below matches on what follows the prefix. Returning null rather than falling
- * through is the point: a request that reaches this Worker from outside the prefix
- * means the route pattern is wrong, and answering it would shadow the API.
+ * through is the point: a request that reaches this server from outside the prefix
+ * means the tunnel's path rule is wrong, and answering it would shadow the API.
  */
 function unprefix(base: string, pathname: string): string | null {
   const prefix = new URL(base).pathname.replace(/\/+$/, '');
@@ -229,7 +229,7 @@ function bytesId(path: string): string | null {
   return /^\/s\/(\d+)\.vtt$/.exec(path)?.[1] ?? null;
 }
 
-/** Exported for the tests, which drive it with a plain Request and no Workers runtime. */
+/** Every route but the logo, which server.ts holds. */
 export async function route(req: Request, env: Env, deps: Deps = {}): Promise<Response> {
   if (req.method === 'OPTIONS') return preflight();
   if (req.method !== 'GET' && req.method !== 'HEAD') return error(405, 'method not allowed');
@@ -264,26 +264,3 @@ export async function route(req: Request, env: Env, deps: Deps = {}): Promise<Re
 
   return error(404, 'no such route');
 }
-
-/** The Cache API, absent outside the Workers runtime. Undefined in the unit tests. */
-function edgeCache(): Cache | undefined {
-  return (globalThis as { caches?: { default?: Cache } }).caches?.default;
-}
-
-export default {
-  async fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-    // The Cache API keeps upstream traffic down: one Worker serves every viewer, so
-    // without it a popular title costs one upstream request per viewer rather than one
-    // per half hour.
-    const cache = edgeCache();
-    const hit = await cache?.match(req);
-    if (hit) return hit;
-
-    const res = await route(req, env);
-    // The Cache API stores only GET, and throws on a HEAD.
-    if (cache && res.status === 200 && req.method === 'GET') {
-      ctx.waitUntil(cache.put(req, res.clone()));
-    }
-    return res;
-  },
-};

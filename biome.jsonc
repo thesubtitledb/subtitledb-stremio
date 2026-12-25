@@ -4,7 +4,7 @@
   // moved between the two repos does not reformat.
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": false },
   "files": {
-    "includes": ["**", "!**/node_modules", "!**/dist", "!**/coverage", "!.wrangler"]
+    "includes": ["**", "!**/node_modules", "!**/dist", "!**/coverage"]
   },
   "assist": { "actions": { "source": { "organizeImports": "on" } } },
   "formatter": {

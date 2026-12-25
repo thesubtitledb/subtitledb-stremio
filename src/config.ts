@@ -4,7 +4,7 @@
  * Stremio has no per-user storage for an addon: a configured install is just a
  * different manifest URL, with the settings in a path segment in front of every
  * route. So the config has to survive a round trip through a URL path, and it has to
- * be readable back by a Worker that keeps no state.
+ * be readable back by a server that keeps no state.
  *
  * base64url of compact JSON. Not encrypted and not meant to be: it holds language
  * preferences, it is visible in the install URL, and a viewer who edits it gets a

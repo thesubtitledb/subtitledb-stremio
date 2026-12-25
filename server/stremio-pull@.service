@@ -1,0 +1,16 @@
+# Pulls the image named in /opt/%i/.env and starts it when the tag moved. Enabled per deployment:
+#   systemctl enable --now stremio-pull@subtitledb-stremio.timer
+# A failed pull or an unhealthy new container stops here: the other one keeps answering and
+# this unit is failed.
+[Unit]
+Description=Pull and start the Stremio addon in /opt/%i
+After=docker.service network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/%i
+ExecStart=/usr/bin/docker compose pull --quiet
+ExecStart=/usr/bin/docker compose up --detach --no-deps --wait --wait-timeout 60 a
+ExecStart=/usr/bin/docker compose up --detach --no-deps --wait --wait-timeout 60 b
+ExecStart=/usr/bin/docker image prune --force --filter dangling=true --filter label=org.opencontainers.image.title=subtitledb-stremio

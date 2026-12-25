@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -22,7 +23,7 @@ jobs:
       - run: npm ci
 
       # The same order as subtitledb-integrations: each step fails on the cheapest signal
-      # available, so a formatting slip never costs a deploy dry run.
+      # available, so a formatting slip never costs an image build.
       - name: Lint
         run: ./node_modules/.bin/biome ci --error-on-warnings .
 
@@ -31,10 +32,6 @@ jobs:
 
       - name: Unit tests
         run: npm test
-
-      # What wrangler will actually build and upload, without uploading it.
-      - name: Build
-        run: npx wrangler deploy --dry-run --outdir .wrangler/dry-run
 
   # The vendored copies of the converter, the similarity function and the shared match
   # cases, against subtitledb-integrations@main. A failure is not "update the copy": it is
@@ -71,3 +68,34 @@ jobs:
 
       - name: Live API contract tests
         run: npm run test:live
+
+  # The image the servers run. Built and asked for real answers on every change; pushed as
+  # `:staging` from main only, once everything above has passed. Production takes `:latest`,
+  # which promote.yml moves.
+  image:
+    needs: [check, upstream, live]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/thesubtitledb/subtitledb-stremio
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build
+        run: docker build --build-arg GIT_SHA="$GITHUB_SHA" --tag "$IMAGE:staging" --tag "$IMAGE:${GITHUB_SHA::7}" .
+
+      - name: Ask it
+        run: |
+          docker run --detach --name addon --read-only --cap-drop ALL --publish 127.0.0.1:8080:8080 "$IMAGE:staging"
+          bash tools/smoke.sh http://127.0.0.1:8080/integrations/stremio || { docker logs addon; exit 1; }
+          docker stop --time 20 addon
+          test "$(docker inspect --format '{{.State.ExitCode}}' addon)" = 0
+
+      - name: Push
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: |
+          echo "${{ github.token }}" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE:${GITHUB_SHA::7}"
+          docker push "$IMAGE:staging"
