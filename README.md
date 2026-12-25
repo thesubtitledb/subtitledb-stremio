@@ -68,11 +68,11 @@ One Bun container beside the API (`Dockerfile`, `server/compose.yml`). The API's
 passes the viewer's address on, so the API logs and limits the viewer. Cloudflare keeps the
 answers for as long as their `Cache-Control` says, by a cache rule for that path.
 
-| Step               | How                                                                                           |
-| ------------------ | --------------------------------------------------------------------------------------------- |
-| Staging            | a push to main: CI pushes `ghcr.io/thesubtitledb/subtitledb-stremio:staging`                  |
-| Production         | run the Promote workflow: `:latest` becomes what `:staging` is                                |
-| On the server      | `server/stremio-pull@.timer` pulls every minute and replaces the two containers one at a time |
-| First set-up       | `server/compose.yml` and its `.env` in `/opt/<name>`, the two units in `/etc/systemd/system`  |
-| Back to an old one | set `IMAGE` in `.env` to `:<commit>` (first 7 characters); the timer starts it                |
-| Check              | `bash tools/smoke.sh https://api.thesubtitledb.org/integrations/stremio`                      |
+| Step        | How                                                                                                                   |
+| ----------- | --------------------------------------------------------------------------------------------------------------------- |
+| Staging     | runs `main`                                                                                                           |
+| Production  | runs the `production` branch. Once CI is green and staging is right: `git push origin <commit>:production`            |
+| Way back    | `git push --force origin <older commit>:production`                                                                   |
+| On the box  | `server/stremio-roll@.timer` looks every minute, builds the image there and replaces the two containers one at a time |
+| First setup | `server/compose.yml`, `server/roll.sh` and a `.env` in `/opt/<name>`, the two units in `/etc/systemd/system`          |
+| Check       | `bash tools/smoke.sh https://api.thesubtitledb.org/integrations/stremio`                                              |

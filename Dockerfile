@@ -11,7 +11,7 @@ COPY public ./public
 COPY --from=build /app/dist ./dist
 ARG GIT_SHA=dev
 ENV GIT_SHA=$GIT_SHA NODE_ENV=production BUN_RUNTIME_TRANSPILER_CACHE_PATH=0 PORT=8080
-# server/stremio-pull@.service removes superseded images by the title.
+# server/roll.sh removes superseded images by the title.
 LABEL org.opencontainers.image.title=subtitledb-stremio \
       org.opencontainers.image.source=https://github.com/thesubtitledb/subtitledb-stremio
 USER bun

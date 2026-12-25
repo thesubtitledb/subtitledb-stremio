@@ -2,7 +2,7 @@
 # beside it says which:
 #
 #   NAME            container name, e.g. subtitledb-stremio
-#   IMAGE           ghcr.io/thesubtitledb/subtitledb-stremio:latest, or :staging
+#   BRANCH          the branch it runs: main on staging, production in production
 #   ADDON_BASE      where the addon answers in public, origin and path
 #   API_BASE        the API's public origin
 #   API_HOSTS       the public hosts the API answers for: its own and its files host
@@ -13,12 +13,13 @@
 # else on that host to the API. Nothing is published to the host.
 #
 # Two containers answer to the one name, so a new image is started one at a time
-# (stremio-pull@.service) and the other keeps answering.
+# (roll.sh, which also writes TAG, the commit that runs) and the other keeps answering.
 
 name: ${NAME:?NAME is required}
 
 x-addon: &addon
-  image: ${IMAGE:?IMAGE is required}
+  image: ${NAME}:${TAG:?roll.sh sets TAG}
+  pull_policy: never
   restart: unless-stopped
   environment:
     ADDON_BASE: ${ADDON_BASE:?ADDON_BASE is required}
