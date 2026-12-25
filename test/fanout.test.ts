@@ -14,10 +14,10 @@
 
 import { describe, expect, it } from 'vitest';
 import pkg from '../package.json';
+import { route } from '../src/addon.js';
 import { fetchSubtitle, lookupAll, USER_AGENT } from '../src/api.js';
 import { DEFAULT_CONFIG, encodeConfig } from '../src/config.js';
 import { ADDON_VERSION, manifest } from '../src/manifest.js';
-import { route } from '../src/worker.js';
 import { bundle, ENV, row, stubFetch } from './fixtures.js';
 
 const OPTS = (fetchImpl: typeof fetch) => ({ base: ENV.API_BASE, fetch: fetchImpl });
@@ -61,7 +61,7 @@ describe('asking for more than one language', () => {
 
   it('stops at one request on a series root, where the API ignores lang anyway', async () => {
     // A whole-series bundle comes back unfiltered whatever lang says, so the other
-    // languages would be n identical requests for one identical tree. The worker
+    // languages would be n identical requests for one identical tree. The addon
     // filters that case locally instead.
     const stub = stubFetch([{ match: /by-imdb/, body: bundle([row({ id: 1 })], [{ season: 1 }]) }]);
     const result = await lookupAll(

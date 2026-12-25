@@ -1,0 +1,62 @@
+# The addon on our own server, beside the API. One file for staging and production; .env
+# beside it says which:
+#
+#   NAME            container name, e.g. subtitledb-stremio
+#   IMAGE           ghcr.io/thesubtitledb/subtitledb-stremio:latest, or :staging
+#   ADDON_BASE      where the addon answers in public, origin and path
+#   API_BASE        the API's public origin
+#   API_HOSTS       the public hosts the API answers for: its own and its files host
+#   API_INTERNAL    where the API answers on API_NETWORK
+#   API_NETWORK     the Docker network the API and its tunnel are on
+#
+# The tunnel sends the addon's path on the API's host to http://<NAME>:8080, and everything
+# else on that host to the API. Nothing is published to the host.
+#
+# Two containers answer to the one name, so a new image is started one at a time
+# (stremio-pull@.service) and the other keeps answering.
+
+name: ${NAME:?NAME is required}
+
+x-addon: &addon
+  image: ${IMAGE:?IMAGE is required}
+  restart: unless-stopped
+  environment:
+    ADDON_BASE: ${ADDON_BASE:?ADDON_BASE is required}
+    API_BASE: ${API_BASE:?API_BASE is required}
+    API_HOSTS: ${API_HOSTS:?API_HOSTS is required}
+    API_INTERNAL: ${API_INTERNAL:?API_INTERNAL is required}
+  networks:
+    api:
+      aliases:
+        - ${NAME}
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  # The slowest answer is three requests to the API of 5 s each.
+  stop_grace_period: 20s
+  mem_limit: 192m
+  cpus: 1.0
+  pids_limit: 64
+  healthcheck:
+    interval: 30s
+    timeout: 5s
+    retries: 3
+    start_period: 20s
+    start_interval: 2s
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" }
+
+services:
+  a:
+    <<: *addon
+    container_name: ${NAME}-a
+
+  b:
+    <<: *addon
+    container_name: ${NAME}-b
+
+networks:
+  api:
+    external: true
+    name: ${API_NETWORK:?API_NETWORK is required}

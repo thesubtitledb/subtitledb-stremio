@@ -56,9 +56,23 @@ npm run test:live      # against the real API
 npm run typecheck
 npm run lint           # lint:fix writes the fixes
 npm run check:upstream # code shared with subtitledb-integrations still matches
-npm run dev            # wrangler dev
-npm run deploy         # wrangler deploy
+npm start              # the server on port 8080, needs Bun
 ```
 
-`API_BASE` in `wrangler.toml` sets the API it reads from.
 [docs/testing.md](docs/testing.md) lists what each suite covers.
+
+## Deployment
+
+One Bun container beside the API (`Dockerfile`, `server/compose.yml`). The API's tunnel sends
+`/integrations/stremio` on the API's host to it. It asks the API over the private network and
+passes the viewer's address on, so the API logs and limits the viewer. Cloudflare keeps the
+answers for as long as their `Cache-Control` says, by a cache rule for that path.
+
+| Step               | How                                                                                           |
+| ------------------ | --------------------------------------------------------------------------------------------- |
+| Staging            | a push to main: CI pushes `ghcr.io/thesubtitledb/subtitledb-stremio:staging`                  |
+| Production         | run the Promote workflow: `:latest` becomes what `:staging` is                                |
+| On the server      | `server/stremio-pull@.timer` pulls every minute and replaces the two containers one at a time |
+| First set-up       | `server/compose.yml` and its `.env` in `/opt/<name>`, the two units in `/etc/systemd/system`  |
+| Back to an old one | set `IMAGE` in `.env` to `:<commit>` (first 7 characters); the timer starts it                |
+| Check              | `bash tools/smoke.sh https://api.thesubtitledb.org/integrations/stremio`                      |
