@@ -228,8 +228,19 @@ export function ours(url: URL, base: string): boolean {
   );
 }
 
+/**
+ * What names a file in the API's `/get/`: the last part of its download_url, a code or,
+ * for as long as the API still hands them out, its number.
+ */
+export function fileId(row: { id: number; download_url?: string }): string {
+  return (
+    /\/get\/([A-Za-z0-9_-]{22}|\d{1,10})(?:[.?#]|$)/.exec(row.download_url ?? '')?.[1] ??
+    `${row.id}`
+  );
+}
+
 /** `/get/:id`, named as this addon's download in the API's download log. */
-function downloadUrl(id: number, base: string): URL {
+function downloadUrl(id: string, base: string): URL {
   const url = new URL(`/get/${id}`, base);
   url.searchParams.set('client', 'stremio');
   return url;
@@ -251,7 +262,7 @@ function auth(url: URL, opts: ApiOptions): Record<string, string> {
  * honest. A web page or an empty body is not a subtitle and is refused, rather than
  * converted into a track that shows nothing.
  */
-export async function fetchSubtitle(id: number, opts: ApiOptions): Promise<FetchedSubtitle> {
+export async function fetchSubtitle(id: string, opts: ApiOptions): Promise<FetchedSubtitle> {
   const doFetch = opts.fetch ?? fetch;
   let url = downloadUrl(id, opts.base);
   for (let hop = 0; ; hop++) {

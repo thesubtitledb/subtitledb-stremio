@@ -119,7 +119,7 @@ describe('asking for more than one language', () => {
     const files = stubFetch([
       { match: /\/get\/7/, text: '1\n00:00:01,000 --> 00:00:02,000\nHi\n' },
     ]);
-    await fetchSubtitle(7, OPTS(files.fetch));
+    await fetchSubtitle('7', OPTS(files.fetch));
     expect(new Headers(files.calls[0]?.init?.headers).get('user-agent')).toBe(USER_AGENT);
   });
 
