@@ -43,7 +43,7 @@ describe('subtitles from the live corpus', () => {
     expect(body.subtitles.length).toBeGreaterThan(0);
     for (const s of body.subtitles) {
       expect(s.url).toMatch(
-        /^https:\/\/api\.thesubtitledb\.org\/integrations\/stremio\/s\/\d+\.vtt$/,
+        /^https:\/\/api\.thesubtitledb\.org\/integrations\/stremio\/s\/[\w-]+\.vtt$/,
       );
       expect(s.id).toMatch(/^sdb-\d+$/);
       expect(s.SubEncoding).toBe('UTF-8');
@@ -98,7 +98,7 @@ describe('subtitles from the live corpus', () => {
 describe('bytes, converted', () => {
   it('turns a real SubRip row into WebVTT with real cues', async () => {
     const body = await subtitles(`/subtitles/movie/${MOVIE}.json`);
-    const id = body.subtitles[0]?.url.match(/\/s\/(\d+)\.vtt$/)?.[1];
+    const id = body.subtitles[0]?.url.match(/\/s\/([\w-]+)\.vtt$/)?.[1];
     expect(id).toBeDefined();
 
     const res = await get(`/s/${id}.vtt`);

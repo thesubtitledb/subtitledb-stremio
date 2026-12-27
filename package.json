@@ -1,6 +1,6 @@
 {
   "name": "subtitledb-stremio",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "private": true,
   "description": "Stremio addon for TheSubtitleDB.",
   "license": "UNLICENSED",

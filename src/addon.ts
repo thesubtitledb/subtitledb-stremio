@@ -11,7 +11,7 @@
  * on the way through. Cloudflare keeps the answers for as long as their Cache-Control says.
  */
 
-import { bundleItems, fetchSubtitle, type LookupResult, lookupAll } from './api.js';
+import { bundleItems, fetchSubtitle, fileId, type LookupResult, lookupAll } from './api.js';
 import { decodeConfig } from './config.js';
 import { error, html, json, preflight, withCors } from './http.js';
 import { toStremioLang } from './languages.js';
@@ -170,7 +170,7 @@ async function subtitles(
   const base = addonBase(env, url);
   const out: StremioSubtitle[] = ranked.map((s) => ({
     id: `sdb-${s.id}`,
-    url: `${base}/s/${s.id}.vtt`,
+    url: `${base}/s/${fileId(s)}.vtt`,
     lang: toStremioLang(s.language),
     // Everything /get serves is UTF-8 and the converter emits UTF-8, so this is a
     // fact rather than a hope.
@@ -184,9 +184,8 @@ async function subtitles(
 }
 
 /** Converted bytes for one subtitle. Immutable, so a cache hit never fetches them again. */
-async function bytes(env: Env, rawId: string, deps: Deps): Promise<Response> {
-  const id = Number(rawId);
-  if (!Number.isInteger(id) || id <= 0) return error(400, 'not a subtitle id');
+async function bytes(env: Env, id: string, deps: Deps): Promise<Response> {
+  if (/^0+$/.test(id)) return error(400, 'not a subtitle id');
 
   let fetched: Awaited<ReturnType<typeof fetchSubtitle>>;
   try {
@@ -224,9 +223,9 @@ export interface Deps {
   timeoutMs?: number | undefined;
 }
 
-/** The subtitle id in a `/s/:id.vtt` path, or null for any other path. */
+/** The file's code, or its number, in a `/s/:id.vtt` path; null for any other path. */
 function bytesId(path: string): string | null {
-  return /^\/s\/(\d+)\.vtt$/.exec(path)?.[1] ?? null;
+  return /^\/s\/([A-Za-z0-9_-]{22}|\d{1,10})\.vtt$/.exec(path)?.[1] ?? null;
 }
 
 /** Every route but the logo, which server.ts holds. */

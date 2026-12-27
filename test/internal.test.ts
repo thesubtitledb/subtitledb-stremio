@@ -35,7 +35,7 @@ describe('requests over the private network', () => {
 
   it('follows a download through both hosts without leaving it', async () => {
     const { seen, impl } = recorder();
-    const got = await fetchSubtitle(7, {
+    const got = await fetchSubtitle('7', {
       base: 'https://api.example.test',
       fetch: internalFetch(viewer, INTERNAL, impl),
     });
@@ -49,7 +49,7 @@ describe('requests over the private network', () => {
 
   it('names the viewer on every request, and passes nothing else of theirs on', async () => {
     const { seen, impl } = recorder();
-    await fetchSubtitle(7, {
+    await fetchSubtitle('7', {
       base: 'https://api.example.test',
       fetch: internalFetch(viewer, INTERNAL, impl),
     });

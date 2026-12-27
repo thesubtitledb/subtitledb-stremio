@@ -39,13 +39,13 @@ Every subtitle is served as WebVTT, converted from SubRip, ASS or SSA when neede
 If the API fails or is busy, the addon answers with an empty list for a minute instead
 of an error, so Stremio keeps playing and asks again.
 
-| Path                                          | Answers                |
-| --------------------------------------------- | ---------------------- |
-| `/manifest.json`, `/<settings>/manifest.json` | the addon manifest     |
-| `/configure`, `/<settings>/configure`         | the settings page      |
-| `/subtitles/<type>/<id>.json`                 | the subtitle list      |
-| `/s/<id>.vtt`                                 | one subtitle as WebVTT |
-| `/health`                                     | a status check         |
+| Path                                          | Answers                                                               |
+| --------------------------------------------- | --------------------------------------------------------------------- |
+| `/manifest.json`, `/<settings>/manifest.json` | the addon manifest                                                    |
+| `/configure`, `/<settings>/configure`         | the settings page                                                     |
+| `/subtitles/<type>/<id>.json`                 | the subtitle list                                                     |
+| `/s/<id>.vtt`                                 | one subtitle as WebVTT, by the code (or number) in its `download_url` |
+| `/health`                                     | a status check                                                        |
 
 ## Development
 

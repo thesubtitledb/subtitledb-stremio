@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { route } from '../src/addon.js';
+import { fileId } from '../src/api.js';
 import { type AddonConfig, DEFAULT_CONFIG, encodeConfig } from '../src/config.js';
 import { ASS, bundle, ENV, row, SRT, stubFetch, title } from './fixtures.js';
 
@@ -471,6 +472,21 @@ describe('subtitle bytes', () => {
     const { fetch } = stubFetch([{ match: /\/get\/1(\?|$)/, status: 500, body: {} }]);
     expect((await get('/s/1.vtt', fetch)).status).toBe(502);
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('500'));
+  });
+
+  it('serves a file by its code, as the lookup spelled it', async () => {
+    const code = 'VkOVeBbnPC32TAt3j4PI7g';
+    expect(fileId({ id: 1, download_url: `https://api.example.test/get/${code}` })).toBe(code);
+    expect(fileId({ id: 1, download_url: `https://api.example.test/get/${code}?x=1` })).toBe(code);
+    expect(fileId({ id: 1, download_url: 'https://api.example.test/get/1' })).toBe('1');
+    expect(fileId({ id: 1 })).toBe('1');
+    const asked: string[] = [];
+    const fetch = (async (url: string) => {
+      asked.push(String(url));
+      return new Response('1\n00:00:01,000 --> 00:00:02,000\nHi\n');
+    }) as unknown as typeof globalThis.fetch;
+    expect((await get(`/s/${code}.vtt`, fetch)).status).toBe(200);
+    expect(new URL(asked[0] ?? '').pathname).toBe(`/get/${code}`);
   });
 
   it('refuses a path that is not a subtitle id', async () => {
