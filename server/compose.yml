@@ -8,6 +8,8 @@
 #   API_HOSTS       the public hosts the API answers for: its own and its files host
 #   API_INTERNAL    where the API answers on API_NETWORK
 #   API_NETWORK     the Docker network the API and its tunnel are on
+#   OUT_ADDRESS     the server's address the addon leaves from. Give it one that may reach
+#                   the web and nothing private
 #
 # The tunnel sends the addon's path on the API's host to http://<NAME>:8080, and everything
 # else on that host to the API. Nothing is published to the host.
@@ -30,6 +32,7 @@ x-addon: &addon
     api:
       aliases:
         - ${NAME}
+    out: { gw_priority: 10 }
   read_only: true
   cap_drop: [ALL]
   security_opt: ["no-new-privileges:true"]
@@ -58,6 +61,9 @@ services:
     container_name: ${NAME}-b
 
 networks:
+  out:
+    driver_opts:
+      com.docker.network.host_ipv4: ${OUT_ADDRESS:?OUT_ADDRESS is required}
   api:
     external: true
     name: ${API_NETWORK:?API_NETWORK is required}
