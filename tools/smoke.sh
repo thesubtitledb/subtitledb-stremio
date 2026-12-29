@@ -23,7 +23,7 @@ ask 302 '' "$base"
 ask 404 application/json "$base/nope"
 ask 404 application/json "${base%/stremio}/other"
 ask 200 application/json "$base/subtitles/movie/tt0133093.json"
-vtt=$(grep -o '"url":"[^"]*"' "$body" | sed -n '1s/.*\/s\/\([0-9]*\.vtt\)"/\1/p')
+vtt=$(grep -o '"url":"[^"]*"' "$body" | sed -n '1s/.*\/s\/\([A-Za-z0-9_-]*\.vtt\)"/\1/p')
 [ -n "$vtt" ] || { echo 'no subtitles for a film that has them'; exit 1; }
 ask 200 text/vtt "$base/s/$vtt"
 head -c 6 "$body" | grep -q WEBVTT
